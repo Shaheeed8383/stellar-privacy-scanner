@@ -1,5 +1,11 @@
 # Stellar Leak Check for MCP clients
 
+**[Install MCP in Cursor or VS Code](https://stellar-privacy-scanner.vercel.app/mcp)** · Open on desktop and confirm in the editor. Codex, Claude Desktop and manual configurations are available on the same page.
+
+- **Full local tools** run via npx with Node 22.12+ or 24. The link downloads project commit `21d8a5b8f31258f2f0237d528f9b788020f2f577` from GitHub. The first launch needs network access for the package and its dependencies. Your AI provider may retain prompts. Use synthetic inputs only.
+- **Hosted demo** uses the [Streamable HTTP endpoint](https://stellar-privacy-scanner.vercel.app/api/mcp) with POST. Only `demo_payment` is exposed. A scenario name selects a fixed example generated at build time. No real input data is needed. A browser GET to the endpoint returns 405 by design.
+- After installation ask the assistant to run the withdrawal demo. Expect two flagged records and zero findings on the reduced copy. The website test checks the public endpoint independently of the editor.
+
 Use this optional local server to review **fictional** payment examples in an AI editor. It accepts inline data over standard input/output. It has no file access tools, URL fetcher, wallet connection or write operations. It does not install itself in your editor. The MCP client or language model can still transmit or retain prompts, arguments and results. Keep real customer records and credentials out of chat.
 
 ## Setup

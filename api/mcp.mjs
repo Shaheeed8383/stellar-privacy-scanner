@@ -2,8 +2,7 @@
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {z} from 'zod';
-import sdk from '../sdk.js';
-import scenarios from '../scenarios.js';
+import results from '../mcp/demo-results.mjs';
 
 const origin='https://stellar-privacy-scanner.vercel.app';
 function demoServer(){
@@ -13,12 +12,7 @@ function demoServer(){
   inputSchema:{flow:z.enum(['withdrawal','onboarding','transfer'])},
   annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false,idempotentHint:true}
  },({flow})=>{
-  const id='012345abcdef';
-  const data=scenarios.example(flow,id);
-  const before=sdk.checkPrivacy(data,{id});
-  const after=sdk.reducedCopy(data,{id});
-  const comparison={flow,records:before.events,flagged:before.flagged,findings:before.findings,
-   after:{findings:after.report.findings.length,removedFields:after.dropped},nextSteps:before.nextSteps};
+  const comparison=results[flow];
   return {content:[{type:'text',text:JSON.stringify(comparison)}]};
  });
  return server;

@@ -28,3 +28,8 @@ test('reject requests from other sites',async()=>{
  const response=await fetch(endpoint,{method:'POST',headers:{origin:'https://example.org'}});
  assert.equal(response.status,403);
 });
+test('published fixtures match the scanner',async()=>{
+ const {default:generated}=await import('./mcp/demo-results.mjs');
+ const {default:actual}=await import('./demo-results.js');
+ assert.deepEqual(generated,actual);
+});

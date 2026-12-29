@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Connect your AI editor · Stellar Leak Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182441;font:15px/1.55 system-ui,sans-serif;--violet:#5042cc;--line:#dbe1ee}header{background:white;border-bottom:1px solid var(--line)}.wrap,main{width:min(1010px,92%);margin:auto}.wrap,.row,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.wrap{min-height:70px;padding:12px 0}a{font-weight:650;color:var(--violet);text-underline-offset:4px}.brand{display:flex;align-items:center;gap:9px;color:#17233f;font-size:18px;letter-spacing:-.5px;text-decoration:none}.brand svg{width:35px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,49px);line-height:1.14;letter-spacing:-.05em;margin:35px 0 10px}h2{font-size:20px;letter-spacing:-.6px}p{color:#52617d}section{background:white;border-radius:20px;border:1px solid var(--line);padding:24px;margin:18px 0;box-shadow:0 4px 9px #27377805}.buttons{justify-content:flex-start}button,select,.install{background:white;color:#293858;cursor:pointer;border-radius:10px;border:1px solid var(--line);padding:10px 15px;font:650 14px system-ui;text-decoration:none}button:hover,select:hover,.install:hover{border-color:#8580d3}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9283ff;outline-offset:3px}.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.choice button{text-align:left;padding:16px;font-size:17px;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center}.choice button:before{content:"";height:15px;width:15px;border-radius:50%;border:1px solid #9da9c1;background:white}.choice [aria-pressed=true]:before{border:5px solid var(--violet);width:7px;height:7px}.choice button[aria-pressed=true]{color:#4435b0;background:#f3f2ff;border-color:#796ce2}.choice small{grid-column:2;font-size:13px;font-weight:450;color:#4e5e79}#instructions{margin:14px 0}.install,.primary{background:var(--violet);color:#fff;border:0;display:inline-flex;align-items:center;gap:10px;padding:13px 18px}.install:hover,.primary:hover{background:#34269c}.install svg{width:20px;height:20px}.install:last-child{background:#1d2645}.install:last-child:hover{background:#354268}.num{color:var(--violet);font:700 14px monospace;margin-right:10px}details{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}summary{font-weight:650;cursor:pointer;font-size:14px}.codebox{background:#171f3c;color:#dfe7ff;white-space:pre-wrap;word-break:break-word;font:13px/1.6 monospace;padding:16px;border-radius:12px;max-height:245px;overflow:auto}#prompt{background:#f1f3fa;padding:16px;border-radius:12px;margin:12px 0;color:#243353}small,#status{font-size:13px;color:#536381}#hint{display:block;margin-top:10px}details p{margin-top:12px;font-size:14px}#testResult{margin-top:12px;background:#e8f8f1;border-radius:12px;padding:14px;color:#165c4f}#testResult.error{background:#fff1e6;color:#924313}#testResult li{margin-top:6px}.note{margin:8px 0 14px}footer{margin:20px 0 36px}#status{display:block;min-height:18px}button:disabled{opacity:.55}#client{margin:12px 0;max-width:100%}code{overflow-wrap:anywhere}@media(max-width:620px){section{padding:17px}.choice{grid-template-columns:1fr}.install{width:100%;justify-content:center}.choice button{padding:12px}.wrap a{font-size:14px}h2{font-size:18px}h1{margin-top:26px}.brand svg{width:26px}.wrap{min-height:54px}}
+</style></head>
+<body><header><div class="wrap"><a href="/" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5142cf"/><path d="M20 7l11 5v8c0 6-6 11-11 14C15 31 9 26 9 20v-8z" fill="none" stroke="white" stroke-width="2"/><path d="M14 20l4 4 8-9" stroke="#87f5cf" stroke-width="3" fill="none"/></svg> Stellar Leak Check</a><a href="/">← Scanner</a></div></header>
+<main><h1>Connect your AI editor</h1><p>Use MCP to check fictional payment events and get a plan for fixing unexpected disclosures.</p>
+<section><h2><span class="num">01</span>Choose how to connect</h2>
+<div class="choice"><button id="local" aria-pressed="true">Full local tools<small>3 tools · Node.js 22.12+ and npx required</small></button><button id="hosted" aria-pressed="false">Hosted demo<small>1 tool · No Node.js needed</small></button></div>
+<p id="instructions"></p>
+<div class="buttons"><a class="install" id="cursor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 22 8v9l-10 5-10-5V8zM2 8l10 5 10-5M12 13v9M2 8l10 14 10-14"/></svg>Install in Cursor</a><a class="install" id="vscode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2 3 15l2 3L17 9v13l5-3V5zM17 16 5 6 3 9l14 13"/></svg>Install in VS Code</a></div>
+<small id="hint">Open on desktop and approve the configuration in your editor. If it doesn’t open, use the setup options below.</small>
+<details id="manual"><summary>Codex, Claude Desktop and manual setup</summary>
+<div class="row"><select id="client" aria-label="Client"><option>Codex CLI</option><option>Claude Desktop</option><option>Cursor</option><option>VS Code</option></select><button id="copyConfig">Copy setup</button></div>
+<p id="how"></p><pre class="codebox" id="config"></pre>
+<small>Local setup downloads the pinned project from <a href="https://github.com/Shaheeed8383/stellar-privacy-scanner/tree/21d8a5b8f31258f2f0237d528f9b788020f2f577">GitHub</a> and installs dependencies through npm. Review it before approving. <a href="https://github.com/Shaheeed8383/stellar-privacy-scanner/blob/main/mcp/README.md">Manual local setup</a></small></details>
+</section>
+<section><div class="row"><h2><span class="num">02</span>Test it in your editor</h2><button id="copyPrompt">Copy prompt</button></div>
+<p id="prompt"></p><p id="expect"></p>
+<small id="status" role="status"></small></section>
+<section><h2><span class="num">03</span>Try the hosted demo here</h2>
+<p class="note">This checks the public MCP endpoint with a built-in example. Only your editor can confirm its own connection.</p>
+<div class="buttons"><select id="flow" aria-label="Example"><option value="withdrawal">Withdrawal</option><option value="onboarding">Onboarding</option><option value="transfer">Transfer</option></select><button id="test" class="primary">Run connection test →</button></div>
+<div id="testResult" hidden role="status"></div></section>
+<footer><small>Only use fictional records. Even with a local server, your AI client may send prompts to its provider. No wallet, account login or API key is required by Stellar Leak Check.</small></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const endpoint='https://stellar-privacy-scanner.vercel.app/api/mcp';
+const archive='https://codeload.github.com/Shaheeed8383/stellar-privacy-scanner/tar.gz/21d8a5b8f31258f2f0237d528f9b788020f2f577';
+const stdio={command:'npx',args:['--yes','--ignore-scripts',archive]};
+let local=true;
+function update(){
+ const name=local?'stellar-leak-check':'stellar-leak-check-demo';
+ const config=local?stdio:{url:endpoint};
+ const vs={type:local?'stdio':'http',...config};
+ $('local').setAttribute('aria-pressed',local);
+ $('hosted').setAttribute('aria-pressed',!local);
+ $('cursor').href='cursor://anysphere.cursor-deeplink/mcp/install?name='+name+'&config='+encodeURIComponent(btoa(JSON.stringify(config)));
+ $('vscode').href='vscode:mcp/install?'+encodeURIComponent(JSON.stringify({name,...vs}));
+ $('instructions').textContent=local?'Run demos, check synthetic records and compare a reduced copy. Your editor downloads the pinned project with npx and runs it locally.':'Connect to a public server that accepts only a demo scenario. No Node.js required. Choose local tools to check your own synthetic records.';
+ $('prompt').textContent='Use '+name+' to run demo_payment with flow set to withdrawal. Explain what to remove from analytics and how to verify the fix.';
+ $('expect').textContent='Expect 2 of 3 records flagged and 0 findings in the reduced copy. '+(local?'Your editor should also list check_events and compare_events.':'The demo server only offers demo_payment.');
+ const client=$('client').selectedIndex;
+ const json=obj=>JSON.stringify(obj,null,2);
+ $('config').textContent=[
+ 'codex mcp add '+name+(local?' -- npx '+stdio.args.join(' '):' --url '+endpoint),
+ local?json({mcpServers:{[name]:config}}):endpoint,
+ json({mcpServers:{[name]:config}}),
+ json({servers:{[name]:vs}})][client];
+ $('how').textContent=['Run this in a terminal. Restart Codex and check codex mcp list.',
+ local?'Merge the entry into claude_desktop_config.json, then restart Claude Desktop.':'In Claude settings, add a custom connector using this URL if supported on your plan.',
+ 'Merge this into your Cursor mcp.json file, then enable the server.',
+ 'Merge this into .vscode/mcp.json, then start the server.'][client];
+ $('status').textContent='';
+}
+$('local').onclick=()=>{local=true;update()};
+$('hosted').onclick=()=>{local=false;update()};
+$('client').onchange=update;
+for(const [button,target] of [['copyPrompt','prompt'],['copyConfig','config']]){
+ $(button).onclick=async()=>{
+  try{await navigator.clipboard.writeText($(target).textContent);$(button).textContent='Copied ✓'}
+  catch{const r=document.createRange();r.selectNodeContents($(target));getSelection().removeAllRanges();getSelection().addRange(r);$(button).textContent='Press Ctrl/Cmd+C'}
+  setTimeout(()=>$(button).textContent=target==='config'?'Copy setup':'Copy prompt',1800);
+ };
+}
+let id=0;
+async function rpc(method,params,version){
+ const headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'};
+ if(version)headers['MCP-Protocol-Version']=version;
+ const notice=method.startsWith('notifications/');
+ const response=await fetch('/api/mcp',{method:'POST',headers,signal:AbortSignal.timeout(15000),body:JSON.stringify({jsonrpc:'2.0',method,params,...(notice?{}:{id:++id})})});
+ if(!response.ok)throw Error();
+ if(notice)return;
+ const data=await response.json();
+ if(data.error||!data.result)throw Error();
+ return data.result;
+}
+$('test').onclick=async()=>{
+ const panel=$('testResult'),flow=$('flow').value;
+ $('test').disabled=$('flow').disabled=true;
+ panel.hidden=false;panel.className='';panel.textContent='Connecting to the hosted demo…';
+ try{
+  const init=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'stellar-demo-page',version:'1.0'}});
+  const v=init.protocolVersion;
+  await rpc('notifications/initialized',{},v);
+  const list=await rpc('tools/list',{},v);
+  if(!list.tools.some(t=>t.name==='demo_payment'))throw Error();
+  const result=await rpc('tools/call',{name:'demo_payment',arguments:{flow}},v);
+  const data=JSON.parse(result.content[0].text);
+  if(data.flow!==flow||!data.nextSteps)throw Error();
+  panel.textContent='Connected · '+flow+' · '+data.flagged+' of '+data.records+' records flagged · '+data.after.findings+' findings after reduction';
+  const ol=document.createElement('ol');
+  for(const text of data.nextSteps){const li=document.createElement('li');li.textContent=text;ol.append(li)}
+  panel.append(ol);
+ }catch{panel.className='error';panel.textContent='The demo did not respond as expected. Retry or use the local scanner.'}
+ finally{$('test').disabled=$('flow').disabled=false}
+};
+$('flow').onchange=()=>{$('testResult').hidden=true};
+update();
+</script></body></html>
