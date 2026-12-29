@@ -1,1 +1,1 @@
-{"name":"stellar-leak-check","version":"0.2.0","private":true,"license":"MIT","scripts":{"test":"node --test test.js leak.test.js","build":"node build.js"},"dependencies":{"@stellar/stellar-sdk":"17.5.0","esbuild":"0.28.2"}}
+{"name":"stellar-leak-check","version":"0.3.0","private":true,"license":"MIT","scripts":{"test":"node --test test.js leak.test.js","build":"node build.js"},"dependencies":{"@stellar/stellar-sdk":"17.5.0","esbuild":"0.28.2"}}

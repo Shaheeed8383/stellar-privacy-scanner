@@ -2,12 +2,12 @@
 
 [Try the demo](https://stellar-privacy-scanner.vercel.app/) · Formerly Stellar Privacy Scanner · MIT
 
-Trace synthetic payment fields through your own test outputs. The demo plants a fictional bank identifier and a payment memo in a checkout flow. One appears in analytics under a generic key, the other in a Base64 string. Select **Try cleaned events** to see the same check pass without sensitive fields. The app runs in your browser and sends no scan requests.
+Trace synthetic payment fields through your own test outputs. The demo plants a fictional bank identifier and a payment memo in a checkout flow. One appears in analytics under a generic key, the other in a Base64 string. Select **Compare minimal events** to rescan a reduced copy. The app runs in your browser and sends no scan requests.
 
 ## Use your own test
 
 1. Generate a run. Copy the fake fields from the instruction panel into your **mock** customer and payment test. These labels are deliberately fake and may fail production validation.
-2. Keep that run ID. Import only the sanitized test output that should exclude those fields. Choose JSON / HAR or Text log. If useful, enter one exact hostname for your own app.
+2. Keep that run ID. Import only the sanitized test output that should exclude those fields. Expand Run settings to choose JSON / HAR or Text log. If useful, enter one exact hostname for your own app.
 3. Run the scan. Compare the first reported location for each rule with what that destination needs. Change logging or analytics upstream and rerun. Reports omit input values and unknown field names.
 
 ## Local build and CLI
@@ -42,3 +42,26 @@ In a full clone, compare against the original scanner. Four markers × four repr
 - Test only with synthetic inputs. Never upload real customer records, credentials or production traces. The generator and mock print synthetic data. The scanner reports only categories, locations and advice. Do not commit personal test files.
 
 The source is MIT licensed. Dependencies retain their own licenses. Independent project, unaffiliated with the Stellar Development Foundation.
+
+## Version 0.3 · Compare and automate
+
+Choose Withdrawal, Onboarding or Transfer. These are simulated analytics records, with no SEP authentication or actual payments. **Compare minimal events** builds a separate JSON array with only recognized event names. Unrecognized names become “activity”. It deliberately discards other information, so review the data loss before adopting the example. No input is modified. Comparison is available for JSON events only.
+
+Critical means a possible secret. High means an exact synthetic match, a customer identifier or a selected SEP field. Review covers the remaining heuristics. Priorities help sort a report. They are not compliance scores or evidence that a real security incident occurred.
+
+Use `node scan.js --sarif events.json 012345abcdef` for SARIF 2.1.0 output. Logical locations point to test records, without source filenames or raw values. SARIF viewers that require physical source locations may not display these findings.
+
+### Run the composite action on Linux
+
+After checking out your code, add this step to a GitHub workflow. Replace the example file with an export from your own test. Use the ID that generated the markers or omit run-id for pattern checks. Pin a reviewed commit for production.
+
+```yaml
+- uses: Shaheeed8383/stellar-privacy-scanner@main
+  id: privacy
+  with:
+    file: clean.json
+    run-id: '012345abcdef'
+    own-host: checkout.example.org
+```
+
+The action installs locked dependencies in a temporary folder, checks one local workspace file and exposes a temporary SARIF file path as `steps.privacy.outputs.report`. A subsequent step with `if: always()` can read the report if present. No report is uploaded automatically. Invalid input and potential disclosures both fail the step.

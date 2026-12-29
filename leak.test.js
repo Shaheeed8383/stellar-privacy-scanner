@@ -31,3 +31,26 @@ test('selected SEP-9 field',()=>assert.equal(scan({bank_account_number:'fake'}).
 test('bad input never returns a clean scan',()=>{
  assert.throws(()=>records('oops'));assert.throws(()=>markers('invalid'));
 });
+const {minimal,sarif,priority}=require('./reports');
+const {flows,example}=require('./scenarios');
+for(const flow of Object.keys(flows))test('minimal '+flow,()=>{
+ const rows=example(flow,id);
+ const before=scan(rows,{id});
+ assert.equal(before.flagged,2);
+ assert.equal(before.findings.filter(f=>f.kind==='Exact match').length,2);
+ assert.equal(scan(minimal(rows),{id}).flagged,0);
+ assert.deepEqual(minimal(rows).map(x=>x.event),rows.map(x=>x.event));
+});
+test('minimal output allows no arbitrary event names or keys',()=>{
+ assert.deepEqual(minimal({event:m.memo,[id]:m.given_name}),[{event:'activity'}]);
+});
+test('SARIF does not echo markers or hostnames',()=>{
+ const out=sarif(scan(example('withdrawal',id),{id}));
+ assert.equal(out.runs[0].results.length,2);
+ assert.ok(!JSON.stringify(out).includes(id));
+ assert.ok(!JSON.stringify(out).includes('example.org'));
+});
+test('priority separates potential credentials and heuristics',()=>{
+ assert.equal(priority({name:'Possible secret'}),'Critical');
+ assert.equal(priority({name:'Payment amount'}),'Review');
+});

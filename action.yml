@@ -1,0 +1,29 @@
+name: Stellar Leak Check
+description: Check synthetic payment analytics for unexpected test fields on a Linux runner
+inputs:
+  file:
+    description: Relative path to synthetic JSON, HAR, log or text input in this checkout
+    required: true
+  run-id:
+    description: Optional twelve-digit lowercase hexadecimal marker ID
+    default: ''
+  own-host:
+    description: Optional application hostname
+    default: ''
+outputs:
+  report:
+    description: Absolute temporary SARIF path on the runner
+    value: ${{ steps.review.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - id: review
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        MARKER_ID: ${{ inputs.run-id }}
+        OWN_HOST: ${{ inputs.own-host }}
+      run: bash "$GITHUB_ACTION_PATH/action.sh"

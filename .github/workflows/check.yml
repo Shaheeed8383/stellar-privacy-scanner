@@ -24,3 +24,25 @@ jobs:
           test "$status" = 1
           node mock.js clean > /tmp/events.json
           node scan.js /tmp/events.json 012345abcdef
+      - name: Test the reusable action with safe events
+        uses: ./
+        id: safe
+        with:
+          file: clean.json
+      - name: Check report
+        env:
+          REPORT: ${{ steps.safe.outputs.report }}
+        run: jq -e '.runs[0].results == []' "$REPORT"
+      - name: Confirm flagged data fails the action
+        uses: ./
+        id: flagged
+        continue-on-error: true
+        with:
+          file: demo.json
+      - name: Verify the expected failure and SARIF
+        env:
+          OUTCOME: ${{ steps.flagged.outcome }}
+          REPORT: ${{ steps.flagged.outputs.report }}
+        run: |
+          test "$OUTCOME" = failure
+          jq -e '.runs[0].results | length == 3' "$REPORT"
