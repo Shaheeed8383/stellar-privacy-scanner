@@ -1,0 +1,5 @@
+[
+  {"event":"wallet_connected","address":"GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"},
+  {"event":"invoice_paid","properties":{"memo":"demo-42","amount":"12.50"}},
+  {"event":"checkout_opened"}
+]

@@ -1,0 +1,1 @@
+{"buildCommand":"node build.js && mkdir -p public && cp index.html public/","outputDirectory":"public"}

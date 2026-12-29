@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Stellar Privacy Scanner</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;padding:30px 4%;background:#f5f6f2;color:#172f32;font:15px/1.5 system-ui}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #ccd5d0;padding-bottom:22px;font-weight:700}small,nav{font:12px monospace;color:#476363}i{display:inline-block;background:#00675c;color:white;padding:4px 9px;border-radius:10px;margin-right:9px}h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.055em;line-height:1.1;margin:42px 0 10px}p{color:#506669;margin:6px 0 22px}main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:30px 0}section{min-width:0;background:white;border:1px solid #d6deda;border-radius:18px;padding:22px}h2{font-size:18px;margin:0}textarea{width:100%;resize:vertical;min-height:285px;border:0;background:#132c30;color:#c1f4d8;font:13px/1.65 monospace;padding:16px;border-radius:10px;margin:16px 0}button{cursor:pointer;background:#eef3f0;color:#154742;border:none;border-radius:8px;font:600 13px system-ui;padding:10px 13px}button:hover{filter:brightness(.94)}button:disabled{opacity:.5}#run{background:#00675c;color:white;padding:12px 22px}#stats{padding:16px;background:#e1f5ec;border-radius:10px;font-weight:650;margin:16px 0}#stats.warn{background:#fff1da;color:#90450d}article{padding:12px 0;border-top:1px solid #e0e6e3}article p{margin:4px 0;font-size:14px}article small{float:right}details{margin:20px 0}summary{cursor:pointer;font-weight:600}@media(max-width:800px){main{grid-template-columns:1fr}section{padding:16px}}
+</style>
+<header><span><i>◈</i> Stellar Privacy Scanner</span><small>● LOCAL ONLY &nbsp; / &nbsp; v0.1</small></header>
+<h1>Check what your app shares.</h1>
+<p>Review Stellar analytics events for wallet and payment data before release.</p>
+<nav><span id="source">Synthetic example</span><div><button id="demo">Load example</button> <button id="clean">Try cleaned events</button></div></nav>
+<main><section><div class="bar"><h2>Event data</h2><button id="load">Import JSON / HAR</button></div>
+<input type="file" id="file" hidden accept=".har,.json">
+<textarea autocorrect="off" autocapitalize="off" aria-label="Event JSON" spellcheck="false" autocomplete="off"></textarea>
+<div class="bar"><button id="clear">Clear</button><button id="run">Run scan →</button></div></section>
+<section><div class="bar"><h2>Review report</h2><button id="save">Export JSON ↓</button></div><div aria-live="polite" id="stats"></div><div id="rows"></div></section></main>
+<small>Use synthetic or sanitized test data only. Never paste real seeds, session cookies or credentials. Reports omit input values.</small>
+<details><summary>How to interpret a report</summary><p>Each rule appears once per matching event. A HAR scan reviews every request, including legitimate blockchain calls. Select analytics requests before importing to reduce noise. Matches are hints, not proof of disclosure. Encoded, encrypted and custom fields can be missed. A clean result cannot certify privacy. This independent tool runs locally and makes no network requests.</p></details>
+<script>
+/*ENGINE*/
+const $=id=>document.getElementById(id), box=document.querySelector('textarea');
+let report;
+function reset(msg){
+ report=null;$('save').disabled=true;$('rows').replaceChildren();$('stats').textContent=msg;$('stats').className='';
+}
+function run(){
+ reset('Check the input. Use a JSON event, event array or HAR with 1–5000 records.');
+ if(box.value.length>2000000)return reset('Input too large. Split into smaller batches.');
+ try{report=scan(JSON.parse(box.value))}catch{return}
+ $('save').disabled=false;
+ $('stats').className=report.flagged?'warn':'';
+ $('stats').textContent=report.flagged+' of '+report.events+' flagged · '+report.findings.length+' findings';
+ for(const f of report.findings.slice(0,100)){
+  const item=document.createElement('article');
+  item.innerHTML='<small>EVENT '+f.event+'</small><b>'+f.name+'</b><p>'+f.fix+'</p>';
+  $('rows').append(item)
+ }
+ if(report.findings.length>100)$('rows').append('Showing 100 findings. Export JSON for all results.');
+ if(!report.flagged)$('rows').textContent='No matching patterns found. Review custom fields manually.';
+}
+function fill(data,label){box.value=JSON.stringify(data,null,2);$('source').textContent=label;run()}
+$('demo').onclick=()=>fill(/*DEMO*/,'Synthetic example');
+$('clean').onclick=()=>fill(/*CLEAN*/,'Cleaned example');
+box.oninput=()=>{$('source').textContent='Custom input';reset('Run a scan to refresh results.')};
+$('clear').onclick=()=>{box.value='';box.oninput()};
+$('run').onclick=run;$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ $('clear').click();
+ if(f.size>2000000)return reset('Select a file under 2 MB.');
+ try{box.value=await f.text();$('source').textContent='Imported file';run()}catch{reset('Could not read file.')}
+};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ a.download='stellar-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+$('demo').click();
+</script></html>

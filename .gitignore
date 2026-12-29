@@ -1,0 +1,6 @@
+index.html
+public/
+.vercel/
+.env*
+*.har
+node_modules/
