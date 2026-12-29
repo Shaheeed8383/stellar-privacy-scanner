@@ -1,0 +1,33 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {markers,destination,records}=require('./markers');
+const scan=require('./scan');
+const {measure,cases}=require('./benchmark');
+const id='abcdef123456',m=markers(id);
+test('100 regression fixtures',()=>{
+ assert.equal(cases.length,100);
+ assert.deepEqual(measure(scan),{hits:64,exact:64,falseAlerts:0});
+});
+test('scope exact hits to a run',()=>{
+ const input=records('ok\nTRACE '+m.bank_account_number,'text');
+ assert.equal(scan(input,{id}).findings[0].event,2);
+ assert.equal(scan(input,{id:'deadbeef0000'}).flagged,0);
+});
+test('classify by exact host without hiding findings',()=>{
+ assert.equal(destination('https://example.org.evil.invalid','example.org'),'Other host');
+ assert.equal(destination('https://horizon.stellar.org'),'Stellar endpoint');
+ const f=scan({url:'https://example.org',data:m.memo},{id,own:'example.org'}).findings[0];
+ assert.equal(f.destination,'Own host');
+});
+test('no user keys, URL, or raw values in exported findings',()=>{
+ const r=scan({[id]:m.given_name,url:'https://'+id+'.invalid?memo='+m.memo},{id});
+ assert.ok(r.flagged);assert.ok(!JSON.stringify(r).includes(id));
+});
+test('valid checksum distinguished from a lookalike',()=>{
+ const k='GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
+ assert.match(scan({data:k}).findings[0].kind,/valid checksum/);
+ assert.equal(scan({data:k.slice(0,-1)+'A'}).findings[0].kind,'Pattern');
+});
+test('selected SEP-9 field',()=>assert.equal(scan({bank_account_number:'fake'}).findings[0].name,'SEP customer field'));
+test('bad input never returns a clean scan',()=>{
+ assert.throws(()=>records('oops'));assert.throws(()=>markers('invalid'));
+});

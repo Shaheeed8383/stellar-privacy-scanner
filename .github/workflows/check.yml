@@ -12,6 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test test.js
+      - run: npm ci
+      - run: npm test
       - run: node build.js
       - run: node scan.js clean.json
+      - name: Exercise both sides of the test gate
+        run: |
+          node mock.js leaky > /tmp/events.json
+          status=0
+          node scan.js /tmp/events.json 012345abcdef || status=$?
+          test "$status" = 1
+          node mock.js clean > /tmp/events.json
+          node scan.js /tmp/events.json 012345abcdef
