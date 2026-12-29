@@ -1,6 +1,6 @@
 'use strict';
 const scan=require('./engine');
-const {markers,records}=require('./markers');
+const {markers,parseInput}=require('./sdk');
 module.exports=scan;
 if(require.main===module){
  try{
@@ -12,7 +12,7 @@ if(require.main===module){
    const run=id??require('node:crypto').randomBytes(6).toString('hex');
    console.log(JSON.stringify({run,fields:markers(run)},null,2));
   }else{
-   const data=records(require('node:fs').readFileSync(file,'utf8'),/\.(log|txt)$/i.test(file)?'text':'json');
+   const {data}=parseInput(require('node:fs').readFileSync(file,'utf8'),/\.(log|txt)$/i.test(file)?'text':/\.(jsonl|ndjson)$/i.test(file)?'jsonl':'json');
    const result=scan(data,{id,own});
    console.log(JSON.stringify(asSarif?require('./reports').sarif(result):result,null,2));process.exitCode=result.flagged?1:0;
   }

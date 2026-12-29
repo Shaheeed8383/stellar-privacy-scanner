@@ -54,3 +54,26 @@ test('priority separates potential credentials and heuristics',()=>{
  assert.equal(priority({name:'Possible secret'}),'Critical');
  assert.equal(priority({name:'Payment amount'}),'Review');
 });
+const sdk=require('.');
+test('SDK checks JSONL without a file',()=>{
+ const r=sdk.checkPrivacy('{"event":"a"}\n{"memo":"demo"}');
+ assert.equal(r.findings[0].event,2);
+ assert.throws(()=>sdk.checkPrivacy('{"memo":"demo"}\n{bad}'),/record 2/);
+});
+test('SDK raises an error without echoing values',()=>{
+ assert.throws(()=>sdk.assertPrivate({memo:m.memo}),err=>err.report.flagged===1&&!JSON.stringify(err).includes(id));
+ assert.equal(sdk.assertPrivate({event:'done'}).flagged,0);
+});
+test('minimal copy keeps approved fields only',()=>{
+ const row={event:'invoice_paid',status:'confirmed',currency:'USDC',network:m.memo,payload:{secret:'demo'}};
+ const r=sdk.reducedCopy(row);
+ assert.deepEqual(r.data,[{event:'invoice_paid',status:'confirmed',currency:'USDC'}]);
+ assert.equal(r.dropped,2);assert.equal(r.report.flagged,0);assert.ok(row.payload);
+});
+test('automatic log detection with embedded field names',()=>{
+ assert.equal(sdk.checkPrivacy('INFO request memo=example amount=120').findings.length,2);
+});
+test('malformed JSON does not silently become text',()=>{
+ assert.throws(()=>sdk.checkPrivacy('{"amount":'));
+ assert.throws(()=>sdk.parseInput(' '));
+});

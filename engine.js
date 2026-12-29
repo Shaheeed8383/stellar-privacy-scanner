@@ -64,6 +64,9 @@ function scan(input,{id,own}={}){
       add('Test value · '+field,'Remove this test field from the outgoing record.',path,'Exact match',raw.includes(needle)?enc:'URL + '+enc);
    }
    inspect(k,s,path);
+   if(k==='line'){
+    for(const hit of s.matchAll(/(?:^|[\s,;])([a-zA-Z_][a-zA-Z_0-9.-]{0,60})\s*[:=]\s*([^,;\s]+)/g))inspect(hit[1],hit[2],path);
+   }
    if(/^\s*[\[{]/.test(s)){
     let obj;try{obj=JSON.parse(raw)}catch{try{obj=JSON.parse(s)}catch{return}}
     visit(obj,'',path+'.json',depth+1);

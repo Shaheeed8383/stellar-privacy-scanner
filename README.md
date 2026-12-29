@@ -2,13 +2,27 @@
 
 [Try the demo](https://stellar-privacy-scanner.vercel.app/) · Formerly Stellar Privacy Scanner · MIT
 
-Trace synthetic payment fields through your own test outputs. The demo plants a fictional bank identifier and a payment memo in a checkout flow. One appears in analytics under a generic key, the other in a Base64 string. Select **Compare minimal events** to rescan a reduced copy. The app runs in your browser and sends no scan requests.
+Trace synthetic payment fields through your own test outputs. The demo plants a fictional bank identifier and a payment memo in a checkout flow. One appears in analytics under a generic key, the other in a Base64 string. Select **Create & check a cleaner copy** to rescan a reduced copy. The app runs in your browser and sends no scan requests.
 
 ## Use your own test
 
-1. Generate a run. Copy the fake fields from the instruction panel into your **mock** customer and payment test. These labels are deliberately fake and may fail production validation.
-2. Keep that run ID. Import only the sanitized test output that should exclude those fields. Expand Run settings to choose JSON / HAR or Text log. If useful, enter one exact hostname for your own app.
+1. Choose **My data**. Optionally generate synthetic fields in Advanced settings. Copy the fake fields from the instruction panel into your **mock** customer and payment test. These labels are deliberately fake and may fail production validation.
+2. Keep that run ID. Import only the sanitized test output that should exclude those fields. Expand Advanced settings to choose JSON / HAR or Text log. If useful, enter one exact hostname for your own app.
 3. Run the scan. Compare the first reported location for each rule with what that destination needs. Change logging or analytics upstream and rerun. Reports omit input values and unknown field names.
+
+## JavaScript and TypeScript SDK
+
+[Download the SDK archive](https://stellar-privacy-scanner.vercel.app/stellar-leak-check-0.4.0.tgz) or build it from this checkout with `npm pack`. Install with `npm install ./stellar-leak-check-0.4.0.tgz`. This is a local package, not a registry release.
+
+```js
+const { checkPrivacy, reducedCopy, assertPrivate } = require('stellar-leak-check');
+const events = [{event:'payment_completed', currency:'USDC', memo:'demo'}];
+console.log(checkPrivacy(events).findings);
+const copy = reducedCopy(events);
+assertPrivate(copy.data); // Throws on findings, with a value-free error.report.
+```
+
+Use plain JSON event objects. For strings, checkPrivacy detects JSON, JSON Lines or text logs. Specify format explicitly in automated tests to reject unexpected formats. Scan files and fixtures only with permission. The smaller copy can lose important fields. Review it before changing analytics. It never edits the source.
 
 ## Local build and CLI
 
@@ -43,9 +57,9 @@ In a full clone, compare against the original scanner. Four markers × four repr
 
 The source is MIT licensed. Dependencies retain their own licenses. Independent project, unaffiliated with the Stellar Development Foundation.
 
-## Version 0.3 · Compare and automate
+## Version 0.4 · Compare and automate
 
-Choose Withdrawal, Onboarding or Transfer. These are simulated analytics records, with no SEP authentication or actual payments. **Compare minimal events** builds a separate JSON array with only recognized event names. Unrecognized names become “activity”. It deliberately discards other information, so review the data loss before adopting the example. No input is modified. Comparison is available for JSON events only.
+Choose Withdrawal, Onboarding or Transfer. These are simulated analytics records, with no SEP authentication or actual payments. **Create & check a cleaner copy** builds a separate JSON array with recognized event names and selected currency, network and status values. Unrecognized names become “activity”. It deliberately discards other information, so review the data loss before adopting the example. No input is modified. Comparison is available for JSON and JSON Lines events only.
 
 Critical means a possible secret. High means an exact synthetic match, a customer identifier or a selected SEP field. Review covers the remaining heuristics. Priorities help sort a report. They are not compliance scores or evidence that a real security incident occurred.
 
@@ -65,3 +79,7 @@ After checking out your code, add this step to a GitHub workflow. Replace the ex
 ```
 
 The action installs locked dependencies in a temporary folder, checks one local workspace file and exposes a temporary SARIF file path as `steps.privacy.outputs.report`. A subsequent step with `if: always()` can read the report if present. No report is uploaded automatically. Invalid input and potential disclosures both fail the step.
+
+## Optional local MCP server
+
+[Setup and examples](mcp/README.md). Ask a compatible assistant to run the withdrawal demo, review synthetic event records, or compare a reduced copy. The server has no file-reading tools and runs over stdio. Never submit real secrets or customer data to an AI client.

@@ -1,1 +1,29 @@
-{"name":"stellar-leak-check","version":"0.3.0","private":true,"license":"MIT","scripts":{"test":"node --test test.js leak.test.js","build":"node build.js"},"dependencies":{"@stellar/stellar-sdk":"17.5.0","esbuild":"0.28.2"}}
+{
+  "name": "stellar-leak-check",
+  "version": "0.4.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test.js leak.test.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "main": "sdk.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "sdk.js",
+    "scan.js",
+    "engine.js",
+    "markers.js",
+    "reports.js",
+    "sdk.d.ts"
+  ],
+  "types": "sdk.d.ts",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

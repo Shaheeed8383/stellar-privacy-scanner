@@ -11,7 +11,7 @@ function sarif(report){
   message:{text:[f.name,'Record '+f.event,f.path,f.destination,f.encoding,f.fix].filter(Boolean).join(' | ')},
   locations:[{logicalLocations:[{name:'Record '+f.event,fullyQualifiedName:'record['+f.event+']'+f.path}]}]
  }));
- return {version:'2.1.0',runs:[{tool:{driver:{name:'Stellar Leak Check',version:'0.3.0'}},results}]};
+ return {version:'2.1.0',runs:[{tool:{driver:{name:'Stellar Leak Check',version:'0.4.0'}},results}]};
 }
 // Reconstruct a minimal event instead of guessing which arbitrary keys are safe.
 const allowed=new Set(['withdraw_started','withdraw_finished','login_completed','profile_saved',
