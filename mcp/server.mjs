@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Local stdio only. Tool arguments are treated as data, never paths or commands.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
