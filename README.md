@@ -12,7 +12,7 @@ Trace synthetic payment fields through your own test outputs. The demo plants a 
 
 ## JavaScript and TypeScript SDK
 
-[Download the SDK archive](https://stellar-privacy-scanner.vercel.app/stellar-leak-check-0.4.0.tgz) or build it from this checkout with `npm pack`. Install with `npm install ./stellar-leak-check-0.4.0.tgz`. This is a local package, not a registry release.
+[Download the SDK archive](https://stellar-privacy-scanner.vercel.app/stellar-leak-check-0.5.0.tgz) or build it from this checkout with `npm pack`. Install with `npm install ./stellar-leak-check-0.5.0.tgz`. This is a local package, not a registry release.
 
 ```js
 const { checkPrivacy, reducedCopy, assertPrivate } = require('stellar-leak-check');
@@ -57,7 +57,7 @@ In a full clone, compare against the original scanner. Four markers × four repr
 
 The source is MIT licensed. Dependencies retain their own licenses. Independent project, unaffiliated with the Stellar Development Foundation.
 
-## Version 0.4 · Compare and automate
+## Version 0.5 · Compare and automate
 
 Choose Withdrawal, Onboarding or Transfer. These are simulated analytics records, with no SEP authentication or actual payments. **Create & check a cleaner copy** builds a separate JSON array with recognized event names and selected currency, network and status values. Unrecognized names become “activity”. It deliberately discards other information, so review the data loss before adopting the example. No input is modified. Comparison is available for JSON and JSON Lines events only.
 
@@ -83,3 +83,13 @@ The action installs locked dependencies in a temporary folder, checks one local 
 ## Optional local MCP server
 
 [Setup and examples](mcp/README.md). Ask a compatible assistant to run the withdrawal demo, review synthetic event records, or compare a reduced copy. The server has no file-reading tools and runs over stdio. Never submit real secrets or customer data to an AI client.
+
+## What to do after a scan
+
+1. Read **What to do next**. Possible secrets take priority. Expand **Why this matters and how to fix it** to see what to change and how to retest. Keep required fields in the authorized payment flow.
+2. Update your analytics or log builder. A reduced preview alone does not change your application.
+3. Run the same fictional flow and choose **Check a fresh export** in My data. This compares counts and categories against the open report using the same marker ID and hostname. Only the original report remains in the editor. Import the new file separately for its detailed findings.
+
+A missing category can reflect missing test coverage. Confirm all expected events were recorded. If real credentials were exposed, follow the appropriate incident response process even if later scans are clean.
+
+SDK and JSON reports include `nextSteps` and `findings[].guidance` with `why`, `change` and `verify`. These instructions come from fixed rules. They never quote input values.

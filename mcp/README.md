@@ -44,3 +44,5 @@ Reload the client. Ask it to use **demo_payment** with **withdrawal**. Expect th
 Examples: “Run the onboarding demo and explain why an encoded name is still identifiable.” “Use compare_events with this fictional JSON and tell me what fields would be dropped: `{"event":"invoice_paid","amount":42,"currency":"USDC"}`.”
 
 Limit each call to 100 records and 100,000 characters. IDs are 12 lowercase hex digits from the fixture generator. There is no background monitoring or automatic code change. For checks enforced on each pull request, use the GitHub Action.
+
+Version 0.5 returns a prioritized `nextSteps` list plus per-finding guidance. Try “Run demo_payment for withdrawal. Explain which data the payment still needs, what to remove from analytics and how to verify the change.” The comparison is simulated. Verify the actual fix with a fresh fictional export.

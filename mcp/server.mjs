@@ -5,7 +5,7 @@ import { z } from 'zod';
 import sdk from '../sdk.js';
 import scenarios from '../scenarios.js';
 
-const server = new McpServer({name:'stellar-leak-check',version:'0.4.0'});
+const server = new McpServer({name:'stellar-leak-check',version:'0.5.0'});
 const annotations={readOnlyHint:true,destructiveHint:false,openWorldHint:false,idempotentHint:true};
 const dataSchema={
   data:z.string().min(1).max(100000).describe('Synthetic records only. Never provide credentials or personal data.'),
@@ -25,11 +25,11 @@ function review(data,id,compare){
  const rows=data?.log?.entries??data;
  if(Array.isArray(rows)&&rows.length>100)throw Error();
  const before=sdk.checkPrivacy(data,{id});
- const report={records:before.events,flagged:before.flagged,total:before.findings.length,
+ const report={nextSteps:before.nextSteps,records:before.events,flagged:before.flagged,total:before.findings.length,
    findings:before.findings.slice(0,25),truncated:before.findings.length>25};
  if(compare){
   const copy=sdk.reducedCopy(data,{id});
-  report.after={findings:copy.report.findings.length,removedTopLevelFields:copy.dropped,replacedEventNames:copy.renamed};
+  report.after={nextStep:'Change the event builder in your app and check a fresh fictional export. This comparison changed no files.',findings:copy.report.findings.length,removedTopLevelFields:copy.dropped,replacedEventNames:copy.renamed};
  }
  return report;
 }

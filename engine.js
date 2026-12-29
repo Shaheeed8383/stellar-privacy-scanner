@@ -1,4 +1,5 @@
 'use strict';
+const {explain,plan}=require('./guidance');
 const rules = [
  ['Account or contract','Remove wallet and contract identifiers from analytics.',/\b(?:[GC][A-Z2-7]{55}|M[A-Z2-7]{68})\b/, /^(wallet(address)?|account(id)?|publickey|muxedaccount)$/],
  ['Possible secret','Stop collection. If real, follow your key incident procedure.',/\bS[A-Z2-7]{55}\b/,/^(secret(seed)?|privatekey|seedphrase)$/],
@@ -75,8 +76,8 @@ function scan(input,{id,own}={}){
    }
   }
   visit(root,'',har?'$.request':'$',0);
-  findings.push(...seen.values());
+  for(const f of seen.values())findings.push({...f,guidance:explain(f)});
  });
- return {events:events.length,flagged:new Set(findings.map(f=>f.event)).size,findings};
+ return {events:events.length,flagged:new Set(findings.map(f=>f.event)).size,findings,nextSteps:plan(findings)};
 }
 module.exports=scan;

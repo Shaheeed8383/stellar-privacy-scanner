@@ -8,10 +8,10 @@ function sarif(report){
  const results=report.findings.map(f=>({
   ruleId:'stellar/'+f.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
   level:priority(f)==='Review'?'warning':'error',
-  message:{text:[f.name,'Record '+f.event,f.path,f.destination,f.encoding,f.fix].filter(Boolean).join(' | ')},
+  message:{text:[f.name,'Record '+f.event,f.path,f.destination,f.encoding,f.guidance?.change||f.fix,f.guidance?.verify].filter(Boolean).join(' | ')},
   locations:[{logicalLocations:[{name:'Record '+f.event,fullyQualifiedName:'record['+f.event+']'+f.path}]}]
  }));
- return {version:'2.1.0',runs:[{tool:{driver:{name:'Stellar Leak Check',version:'0.4.0'}},results}]};
+ return {version:'2.1.0',runs:[{tool:{driver:{name:'Stellar Leak Check',version:'0.5.0'}},results}]};
 }
 // Reconstruct a minimal event instead of guessing which arbitrary keys are safe.
 const allowed=new Set(['withdraw_started','withdraw_finished','login_completed','profile_saved',

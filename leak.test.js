@@ -77,3 +77,19 @@ test('malformed JSON does not silently become text',()=>{
  assert.throws(()=>sdk.checkPrivacy('{"amount":'));
  assert.throws(()=>sdk.parseInput(' '));
 });
+test('plan puts a possible secret ahead of other findings and omits raw input',()=>{
+ const r=scan([{amount:17},{private_key:'fake-private-token'}]);
+ assert.match(r.nextSteps[0],/record 2/);
+ assert.match(r.findings[1].guidance.verify,/cannot revoke/);
+ assert.ok(!JSON.stringify(r).includes('fake-private-token'));
+});
+test('clean plans check coverage and encourage automated tests',()=>{
+ const r=scan({event:'done'});
+ assert.match(r.nextSteps[0],/captured/);
+ assert.match(r.nextSteps[2],/automated/);
+});
+test('synthetic markers get field-level fixes in SARIF and JSON',()=>{
+ const r=scan(example('withdrawal',id),{id});
+ assert.match(r.findings[0].guidance.change,/bank details/);
+ assert.match(sarif(r).runs[0].results[1].message.text,/routing memo/);
+});

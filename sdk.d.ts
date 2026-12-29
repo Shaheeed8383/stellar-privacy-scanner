@@ -1,6 +1,6 @@
 export interface Options { id?: string; own?: string; format?: 'auto'|'json'|'jsonl'|'text' }
-export interface Finding {event:number; name:string; fix:string; path:string; kind:string; encoding:string; destination:string}
-export interface Report { events:number; flagged:number; findings:Finding[] }
+export interface Finding {guidance:{why:string;change:string;verify:string}; event:number; name:string; fix:string; path:string; kind:string; encoding:string; destination:string}
+export interface Report { nextSteps:string[]; events:number; flagged:number; findings:Finding[] }
 export function checkPrivacy(input:unknown, options?:Options):Report;
 export function assertPrivate(input:unknown, options?:Options):Report;
 export function parseInput(raw:string, format?:Options['format']):{data:unknown;type:'JSON'|'HAR'|'JSONL'|'Text log'};

@@ -34,3 +34,10 @@ test('reject malformed input and oversized batches',async()=>{
   assert.ok(r.isError);
  }
 });
+test('assistant receives guidance for flagged and clean data',async()=>{
+ const r=await run('demo_payment',{flow:'withdrawal'});
+ assert.match(r.nextSteps[0],/record 2/);
+ assert.match(r.after.nextStep,/fresh/);
+ const clean=await run('check_events',{data:'{"event":"done"}'});
+ assert.match(clean.nextSteps[0],/captured/);
+});

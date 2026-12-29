@@ -2,7 +2,7 @@ set -euo pipefail
 src=$(realpath -e -- "$GITHUB_WORKSPACE/$INPUT_FILE")
 [[ "$src" == "$GITHUB_WORKSPACE/"* && -f "$src" ]] || exit 2
 work=$(mktemp -d "$RUNNER_TEMP/stellar.XXXXXXXX")
-cp "$GITHUB_ACTION_PATH"/{package.json,package-lock.json,engine.js,scan.js,markers.js,reports.js,sdk.js} "$work/"
+cp "$GITHUB_ACTION_PATH"/{package.json,package-lock.json,engine.js,guidance.js,scan.js,markers.js,reports.js,sdk.js} "$work/"
 cd "$work"
 npm ci --ignore-scripts --no-audit --no-fund
 echo "report=$work/results.sarif" >> "$GITHUB_OUTPUT"

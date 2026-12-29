@@ -12,11 +12,13 @@ function reset(message){
  clearTimeout(timer);revision++;report=input=preview=null;
  $('diff').hidden=$('repair').hidden=$('export').disabled=true;
  $('rows').replaceChildren();$('filters').replaceChildren();$('result').textContent='';
+ $('next').hidden=true;$('followup').hidden=true;$('followup').replaceChildren();
  $('stats').className='idle';$('stats').textContent=message;
  $('notice').textContent=$('copied').textContent='';
 }
 function render(label='All'){
- const list=report.findings;
+ const ranks={Critical:0,High:1,Review:2};
+ const list=[...report.findings].sort((a,b)=>ranks[priority(a)]-ranks[priority(b)]);
  const selected=list.filter(f=>label==='All'||priority(f)===label);
  $('filters').replaceChildren();$('rows').replaceChildren();
  if(new Set(list.map(priority)).size>1)for(const key of ['All','Critical','High','Review']){
@@ -33,16 +35,22 @@ function render(label='All'){
   head.append(node('b',title),node('span',priority(f),'badge '+priority(f)));
   const loc=demo?(f.event===2?'Analytics':'Application log'):f.destination;
   const reason=f.kind==='Exact match'?'A synthetic test value was found'+(f.encoding==='base64'?' in Base64. Encoding still exposes the value.':'. Remove it from this event.'):f.fix;
-  const details=node('details','');
+  const details=node('details','','record');
   details.style.paddingTop='4px';
   details.append(node('summary','Record '+f.event+' · '+loc),node('small',[f.kind,f.encoding,f.path].filter(Boolean).join(' · ')));
   details.addEventListener('toggle',()=>{
+   if(!details.isConnected||!input)return;
    if(!details.open){details.querySelector('pre')?.remove();return}
    const record=Array.isArray(input)?input[f.event-1]:input?.log?.entries?.[f.event-1]?.request??input;
    const raw=JSON.stringify(record,null,2);
    if(!details.querySelector('pre'))details.append(node('pre',raw.length>5000?raw.slice(0,5000)+'…':raw));
   });
-  item.append(head,node('p',reason),details);$('rows').append(item);
+  const help=node('details','','advice');
+  help.append(node('summary','Why this matters and how to fix it'));
+  for(const [label,message] of [['Why',f.guidance.why],['Change',f.guidance.change],['Verify',f.guidance.verify]]){
+   const line=node('p','');line.append(node('strong',label+' · '),message);help.append(line);
+  }
+  item.append(head,node('p',reason),details,help);$('rows').append(item);
  }
  if(selected.length>100)$('rows').append('Showing the first 100 matches. Export JSON for the full set.');
  if(!list.length)$('rows').append(node('p','No matching fields found. Check custom fields and unexpected encodings manually.',''));
@@ -64,8 +72,8 @@ function run(jump=false){
  title.append(node('small',report.flagged+' of '+report.events+' records flagged'));
  $('stats').replaceChildren(node('strong',String(count)),title);
  $('export').disabled=false;
- $('repair').hidden=!['JSON','JSONL'].includes(parsed.type);
- render();
+ $('repair').hidden=!['JSON','JSONL'].includes(parsed.type)||!report.flagged;
+ render();showPlan();
  if(jump&&innerWidth<=850)$('review').focus();
 }
 function switchMode(value){
@@ -186,3 +194,53 @@ $('copy').onclick=async()=>{
 };
 $('back').onclick=()=>{box.focus();box.scrollIntoView({block:'center'})};
 showDemo(flow);
+
+function showPlan(){
+ const urgent=report.findings.some(f=>priority(f)==='Critical');
+ const titles=urgent?['Contain','Respond','Verify']:report.flagged?['Inspect','Change','Retest']:['Verify coverage','Try another flow','Automate'];
+ $('next').hidden=false;$('next').classList.toggle('urgent',urgent);
+ $('steps').replaceChildren();
+ report.nextSteps.forEach((text,i)=>{
+  const item=node('li','');item.append(node('b','0'+(i+1)+'  '+titles[i]),text);$('steps').append(item);
+ });
+ $('fresh').textContent=demo?'Check my own data →':'Check a fresh export ↑';
+ $('recheckHint').textContent=demo?'These are fictional examples. Try your own sanitized test output next.':'Compare a new file from the same flow using the current run ID and host settings. Your first scan stays in place.';
+}
+function recheck(){
+ if(demo){$('myMode').click();return}
+ $('compareFile').click();
+}
+$('fresh').onclick=recheck;
+$('checkAnother').onclick=recheck;
+$('automate').onclick=()=>{
+ $('guide').open=true;
+ $('guide').querySelector('summary').focus();
+ $('guide').scrollIntoView({block:'start'});
+};
+$('compareFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file||!report)return;
+ const rev=revision;
+ const out=$('followup');
+ out.hidden=false;out.replaceChildren(node('b','Checking the new export…'));
+ try{
+  if(file.size>2000000)throw Error();
+  const raw=await file.text();
+  if(rev!==revision)return;
+  const format=/\.(log|txt)$/i.test(file.name)?'text':/\.(jsonl|ndjson)$/i.test(file.name)?'jsonl':'json';
+  const fresh=scan(parseInput(raw,format).data,options());
+  const oldRules=new Set(report.findings.map(f=>f.name));
+  const current=new Set(fresh.findings.map(f=>f.name));
+  const gone=[...oldRules].filter(n=>!current.has(n));
+  const added=[...current].filter(n=>!oldRules.has(n));
+  const remaining=[...current].filter(n=>oldRules.has(n));
+  out.replaceChildren(node('b','Original → fresh export · '+report.findings.length+' → '+fresh.findings.length+' findings'));
+  if(fresh.events!==report.events)out.append(node('p','Record counts differ ('+report.events+' → '+fresh.events+'). Check for missing events before comparing.'));
+  for(const [label,items] of [['No longer detected',gone],['Still detected',remaining],['New categories',added]]){
+   if(items.length)out.append(node('p',label+' · '+items.join(', ')));
+  }
+  out.append(node('p',fresh.flagged?'Open the new file with Import file for record-level fixes.':'No matches in this file. Confirm the same test ran and produced all expected events.'));
+ }catch{
+  if(rev===revision)out.replaceChildren(node('p','Could not compare. Choose a valid JSON, JSONL, HAR or text log file under 2 MB.'));
+ }
+};
